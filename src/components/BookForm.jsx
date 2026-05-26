@@ -61,7 +61,7 @@ function BookForm({
     const nextErrors = {};
     if (!formData.title.trim()) nextErrors.title = "제목을 입력해주세요.";
     if (!formData.author.trim()) nextErrors.author = "저자를 입력해주세요.";
-    if (!formData.content.trim()) nextErrors.content = "도서 소개를 입력해주세요.";
+    if (!formData.content.trim()) nextErrors.content = "집필 내용을 입력해주세요.";
     if (formData.genre.length === 0) nextErrors.genre = "장르를 하나 이상 선택해주세요.";
 
     if (Object.keys(nextErrors).length > 0) {
@@ -86,7 +86,7 @@ function BookForm({
             name="title"
             value={formData.title}
             onChange={handleChange}
-            placeholder="예: 시간을 건너는 도서관"
+            placeholder="예: 시간을 건너는 산책"
             aria-invalid={Boolean(errors.title)}
           />
           {errors.title && <small className="field-error">{errors.title}</small>}
@@ -124,12 +124,12 @@ function BookForm({
       </fieldset>
 
       <label className="field">
-        <span>도서 소개 <strong>필수</strong></span>
+        <span>집필 내용 <strong>필수</strong></span>
         <textarea
           name="content"
           value={formData.content}
           onChange={handleChange}
-          placeholder="AI 표지 생성에 활용될 도서의 분위기와 내용을 소개해주세요."
+          placeholder="AI 표지 생성에 활용될 작품의 분위기와 내용을 작성해주세요."
           rows="8"
           aria-invalid={Boolean(errors.content)}
         />

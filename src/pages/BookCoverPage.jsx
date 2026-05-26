@@ -42,13 +42,37 @@ function extractKeywords(book) {
 }
 
 function buildPrompt(book, keywords) {
-  const genres = Array.isArray(book.genre) ? book.genre.join(", ") : book.genre;
+  const sourceData = {
+    id: book.id,
+    title: book.title,
+    author: book.author,
+    genre: Array.isArray(book.genre) ? book.genre : [book.genre].filter(Boolean),
+    content: book.content,
+  };
+
   return [
-    `Create a compelling Korean book cover for "${book.title}" by ${book.author}.`,
-    `Genre: ${genres}.`,
-    `Visual keywords: ${keywords.join(", ")}.`,
-    `Story concept: ${book.content}`,
-    "Portrait book cover composition, refined typography space, no readable text, atmospheric lighting, professional publishing design.",
+    "[작품 원문 데이터 - db.json 레코드 형식]",
+    JSON.stringify(sourceData, null, 2),
+    "",
+    "[역할]",
+    "당신은 세계적인 문학 작품과 베스트셀러의 표지를 기획해 온 유명 출판사의 수석 북커버 아트디렉터입니다.",
+    "단순한 삽화가 아니라, 독자가 목록에서 표지를 보자마자 작품을 클릭하고 싶도록 만드는 감성적이고 완성도 높은 출판 표지를 설계합니다.",
+    "",
+    "[제작 목표]",
+    "- 위 작품의 제목, 장르, 집필문에 담긴 정서와 핵심 상징을 깊이 분석하세요.",
+    `- 참고할 자동 추출 키워드: ${keywords.join(", ")}.`,
+    "- 작품의 분위기를 한 장의 강렬한 시각적 은유로 표현하세요.",
+    "- 온라인 작품 목록의 작은 썸네일에서도 눈에 띄고, 상세 화면에서는 섬세한 감정이 느껴지는 표지를 만드세요.",
+    "",
+    "[시각 설계 지침]",
+    "- 세로형 출판 표지 구도로 제작하고, 중심 피사체와 배경 사이에 분명한 시선 흐름을 만드세요.",
+    "- 장르와 서사에 어울리는 색채 팔레트, 조명, 질감, 계절감 또는 공간감을 선택하세요.",
+    "- 지나치게 흔한 스톡 이미지 느낌이나 무관한 장식은 피하고, 작품 내용에서 도출된 상징을 사용하세요.",
+    "- 상단 또는 여백에 제목을 배치할 수 있는 안정적인 공간을 확보하세요.",
+    "- 이미지 안에 제목, 저자명, 로고 등 읽을 수 있는 문자나 워터마크는 직접 그리지 마세요.",
+    "",
+    "[출력 조건]",
+    "전문 출판물 수준의 고해상도 표지 이미지 한 장만 생성하세요. 설명문이나 추가 텍스트는 이미지에 포함하지 마세요.",
   ].join("\n");
 }
 
@@ -182,7 +206,7 @@ function BookCoverPage({ mode }) {
     }
   };
 
-  if (!book && !error) return <div className="container page-state">도서 정보를 불러오는 중입니다.</div>;
+  if (!book && !error) return <div className="container page-state">작품 정보를 불러오는 중입니다.</div>;
   if (!book) {
     return (
       <div className="container page-state error">
@@ -196,7 +220,7 @@ function BookCoverPage({ mode }) {
     <section className="container page-section cover-generator">
       <div className="page-heading">
         <p className="eyebrow">{mode === "create" ? "STEP 2 OF 2" : "NEW COVER"}</p>
-        <h1>{mode === "create" ? "AI 표지를 생성해 등록을 완료하세요" : "AI 표지 재생성"}</h1>
+        <h1>{mode === "create" ? "AI 표지를 생성해 작품 공개를 완료하세요" : "AI 표지 재생성"}</h1>
         <p>{book.title} - {book.author}</p>
       </div>
 
@@ -222,11 +246,11 @@ function BookCoverPage({ mode }) {
             </div>
           </label>
           <label className="field">
-            <span>표지 생성 프롬프트 <strong>수정 가능</strong></span>
+            <span>한글 전문 표지 생성 프롬프트 <strong>수정 가능</strong></span>
             <textarea
               value={prompt}
               onChange={(event) => setPrompt(event.target.value)}
-              rows="13"
+              rows="29"
             />
           </label>
           {error && <p className="form-message error">{error}</p>}

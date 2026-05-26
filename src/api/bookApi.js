@@ -17,11 +17,11 @@ async function request(url, options, failureMessage) {
 }
 
 export function getBooks() {
-  return request(BASE_URL, undefined, "도서 목록을 불러오지 못했습니다.");
+  return request(BASE_URL, undefined, "작품 목록을 불러오지 못했습니다.");
 }
 
 export function getBookById(id) {
-  return request(`${BASE_URL}/${id}`, undefined, "도서 정보를 불러오지 못했습니다.");
+  return request(`${BASE_URL}/${id}`, undefined, "작품 정보를 불러오지 못했습니다.");
 }
 
 export function createBook(bookData) {
@@ -39,9 +39,10 @@ export function createBook(bookData) {
         updatedAt: now,
         views: 0,
         likes: 0,
+        comments: [],
       }),
     },
-    "도서 등록에 실패했습니다.",
+    "작품 등록에 실패했습니다.",
   );
 }
 
@@ -56,7 +57,7 @@ export function updateBook(id, changes) {
         updatedAt: getTimestamp(),
       }),
     },
-    "도서 수정에 실패했습니다.",
+    "작품 수정에 실패했습니다.",
   );
 }
 
@@ -74,10 +75,30 @@ export function increaseBookViews(id, currentViews) {
   );
 }
 
+export function addBookComment(id, currentComments, content) {
+  const comment = {
+    id: crypto.randomUUID(),
+    content,
+    createdAt: getTimestamp(),
+  };
+
+  return request(
+    `${BASE_URL}/${id}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        comments: [comment, ...(Array.isArray(currentComments) ? currentComments : [])],
+      }),
+    },
+    "코멘트를 저장하지 못했습니다.",
+  );
+}
+
 export async function deleteBook(id) {
   await request(
     `${BASE_URL}/${id}`,
     { method: "DELETE" },
-    "도서 삭제에 실패했습니다.",
+    "작품 삭제에 실패했습니다.",
   );
 }

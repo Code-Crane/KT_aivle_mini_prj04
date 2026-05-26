@@ -12,7 +12,7 @@ function BookCover({ book, className = "" }) {
   return (
     <div className={`book-cover book-cover-placeholder ${className}`}>
       <span>{book.title?.charAt(0) || "책"}</span>
-      <small>AI BOOK COVER</small>
+      <small>AI STORY COVER</small>
     </div>
   );
 }

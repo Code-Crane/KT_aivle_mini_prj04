@@ -37,11 +37,11 @@ function BookEditPage() {
     }
   };
 
-  if (loading) return <div className="container page-state">도서 정보를 불러오는 중입니다.</div>;
+  if (loading) return <div className="container page-state">작품 정보를 불러오는 중입니다.</div>;
   if (!book) {
     return (
       <div className="container page-state error">
-        <p>{error || "도서를 찾을 수 없습니다."}</p>
+        <p>{error || "작품을 찾을 수 없습니다."}</p>
         <Link className="button button-secondary" to="/">목록으로 돌아가기</Link>
       </div>
     );
@@ -50,8 +50,8 @@ function BookEditPage() {
   return (
     <section className="container page-section form-page">
       <div className="page-heading">
-        <p className="eyebrow">EDIT BOOK</p>
-        <h1>도서 정보 수정</h1>
+        <p className="eyebrow">EDIT WRITING</p>
+        <h1>작품 정보 수정</h1>
         <p>표지를 변경하려면 상세 화면의 AI 표지 재생성 버튼을 이용해주세요.</p>
       </div>
       <div className="panel form-panel">

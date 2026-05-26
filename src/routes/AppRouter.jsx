@@ -13,7 +13,7 @@ function NotFoundPage() {
   return (
     <section className="container page-state">
       <h1>페이지를 찾을 수 없습니다</h1>
-      <Link className="button button-primary" to="/">도서 목록으로</Link>
+      <Link className="button button-primary" to="/">작품 목록으로</Link>
     </section>
   );
 }
