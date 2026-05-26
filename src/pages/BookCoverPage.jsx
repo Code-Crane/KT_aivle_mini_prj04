@@ -5,12 +5,48 @@ import BookCover from "@/components/BookCover";
 import Loading from "@/components/Loading";
 
 const MAX_STORED_COVER_BYTES = 88 * 1024;
+const KEYWORD_STOP_WORDS = new Set([
+  "그리고",
+  "하지만",
+  "위해",
+  "통해",
+  "하는",
+  "대한",
+  "에서",
+  "으로",
+  "하며",
+  "있습니다",
+  "입니다",
+  "다룹니다",
+  "제시합니다",
+  "작품입니다",
+  "도서입니다",
+]);
 
-function buildPrompt(book) {
+function extractKeywords(book) {
+  const fixedKeywords = Array.isArray(book.genre) ? book.genre : [];
+  const candidates = `${book.title} ${book.content}`
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .split(/\s+/)
+    .map((word) => word.trim())
+    .filter((word) => word.length >= 2 && !KEYWORD_STOP_WORDS.has(word));
+  const frequency = candidates.reduce((counts, word) => {
+    counts.set(word, (counts.get(word) || 0) + 1);
+    return counts;
+  }, new Map());
+  const rankedKeywords = [...frequency.entries()]
+    .sort((left, right) => right[1] - left[1])
+    .map(([word]) => word);
+
+  return [...new Set([...fixedKeywords, ...rankedKeywords])].slice(0, 8);
+}
+
+function buildPrompt(book, keywords) {
   const genres = Array.isArray(book.genre) ? book.genre.join(", ") : book.genre;
   return [
     `Create a compelling Korean book cover for "${book.title}" by ${book.author}.`,
     `Genre: ${genres}.`,
+    `Visual keywords: ${keywords.join(", ")}.`,
     `Story concept: ${book.content}`,
     "Portrait book cover composition, refined typography space, no readable text, atmospheric lighting, professional publishing design.",
   ].join("\n");
@@ -59,6 +95,7 @@ function BookCoverPage({ mode }) {
   const { id } = useParams();
   const navigate = useNavigate();
   const [book, setBook] = useState(null);
+  const [keywords, setKeywords] = useState([]);
   const [apiKey, setApiKey] = useState("");
   const [prompt, setPrompt] = useState("");
   const [generatedUrl, setGeneratedUrl] = useState("");
@@ -70,8 +107,10 @@ function BookCoverPage({ mode }) {
     async function loadBook() {
       try {
         const data = await getBookById(id);
+        const extractedKeywords = extractKeywords(data);
         setBook(data);
-        setPrompt(buildPrompt(data));
+        setKeywords(extractedKeywords);
+        setPrompt(buildPrompt(data, extractedKeywords));
       } catch (loadError) {
         setError(loadError.message);
       }
@@ -173,6 +212,14 @@ function BookCoverPage({ mode }) {
               onChange={(event) => setApiKey(event.target.value)}
             />
             <small className="field-help">입력한 키는 브라우저에 저장되지 않습니다.</small>
+          </label>
+          <label className="field">
+            <span>내용 기반 AI 키워드 <strong>자동 추출</strong></span>
+            <div className="keyword-list" aria-label="자동 추출 키워드">
+              {keywords.map((keyword) => (
+                <span className="keyword-chip" key={keyword}>{keyword}</span>
+              ))}
+            </div>
           </label>
           <label className="field">
             <span>표지 생성 프롬프트 <strong>수정 가능</strong></span>

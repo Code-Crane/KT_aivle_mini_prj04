@@ -44,8 +44,6 @@ function HomePage() {
     });
   }, [books, searchTerm, genre]);
 
-  const generatedCoverCount = books.filter((book) => book.coverImageUrl).length;
-
   return (
     <>
       <section className="hero">
@@ -63,11 +61,6 @@ function HomePage() {
           <Link className="button button-accent" to="/create">
             새 표지 만들기
           </Link>
-        </div>
-        <div className="container stat-row" aria-label="도서 현황">
-          <div><strong>{books.length}</strong><span>등록 도서</span></div>
-          <div><strong>{generatedCoverCount}</strong><span>AI 표지</span></div>
-          <div><strong>{genres.length - 1}</strong><span>장르</span></div>
         </div>
       </section>
 

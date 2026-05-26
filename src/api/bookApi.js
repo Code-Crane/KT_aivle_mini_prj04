@@ -60,6 +60,20 @@ export function updateBook(id, changes) {
   );
 }
 
+export function increaseBookViews(id, currentViews) {
+  return request(
+    `${BASE_URL}/${id}`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        views: Number(currentViews || 0) + 1,
+      }),
+    },
+    "조회수를 반영하지 못했습니다.",
+  );
+}
+
 export async function deleteBook(id) {
   await request(
     `${BASE_URL}/${id}`,

@@ -232,32 +232,6 @@ p {
   font-size: 17px;
 }
 
-.stat-row {
-  display: flex;
-  gap: 0;
-  border-top: 1px solid var(--line);
-}
-
-.stat-row div {
-  display: flex;
-  min-width: 150px;
-  align-items: center;
-  gap: 13px;
-  border-right: 1px solid var(--line);
-  padding: 22px 28px 22px 0;
-  margin-right: 28px;
-}
-
-.stat-row strong {
-  color: var(--forest);
-  font-size: 27px;
-}
-
-.stat-row span {
-  color: var(--muted);
-  font-size: 14px;
-}
-
 .collection-section {
   padding: 55px 0 76px;
 }
@@ -398,6 +372,12 @@ p {
   color: #918678;
 }
 
+.book-card-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
 .state-card,
 .page-state {
   border: 1px dashed var(--line);
@@ -512,6 +492,25 @@ p {
 .field-help {
   color: var(--muted);
   font-weight: 400;
+}
+
+.keyword-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface-soft);
+  padding: 12px;
+}
+
+.keyword-chip {
+  border-radius: 99px;
+  background: #e7ddca;
+  padding: 5px 12px;
+  color: var(--forest);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .genre-field legend {
@@ -727,17 +726,10 @@ p {
     padding: 53px 0 43px;
   }
 
-  .stat-row,
   .filters,
   .detail-toolbar,
   .footer-inner {
     flex-direction: column;
-  }
-
-  .stat-row div {
-    border-right: 0;
-    padding: 13px 0;
-    margin: 0;
   }
 
   .filters select {

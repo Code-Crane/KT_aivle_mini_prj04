@@ -25,7 +25,10 @@ function BookCard({ book }) {
         </div>
         <h3>{book.title}</h3>
         <p>{book.author}</p>
-        <small>{formatDate(book.createdAt)}</small>
+        <div className="book-card-meta">
+          <small>{formatDate(book.createdAt)}</small>
+          <small>조회 {Number(book.views || 0).toLocaleString("ko-KR")}</small>
+        </div>
       </div>
     </Link>
   );

@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { deleteBook, getBookById } from "@/api/bookApi";
+import { deleteBook, getBookById, increaseBookViews } from "@/api/bookApi";
 import BookCover from "@/components/BookCover";
 
 function formatDate(date) {
@@ -19,19 +19,40 @@ function BookDetailPage() {
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState("");
+  const viewedBookId = useRef(null);
 
   useEffect(() => {
+    let cancelled = false;
+
     async function loadBook() {
       try {
-        setBook(await getBookById(id));
+        const data = await getBookById(id);
+        if (cancelled) return;
+
+        if (viewedBookId.current !== id) {
+          viewedBookId.current = id;
+
+          try {
+            const viewedBook = await increaseBookViews(id, data.views);
+            if (!cancelled) setBook(viewedBook);
+          } catch {
+            if (!cancelled) setBook(data);
+          }
+        } else {
+          setBook(data);
+        }
       } catch (loadError) {
-        setError(loadError.message);
+        if (!cancelled) setError(loadError.message);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     }
 
     loadBook();
+
+    return () => {
+      cancelled = true;
+    };
   }, [id]);
 
   const handleDelete = async () => {
@@ -85,6 +106,7 @@ function BookDetailPage() {
           <dl className="book-meta">
             <div><dt>등록일</dt><dd>{formatDate(book.createdAt)}</dd></div>
             <div><dt>최근 수정</dt><dd>{formatDate(book.updatedAt)}</dd></div>
+            <div><dt>조회수</dt><dd>{Number(book.views || 0).toLocaleString("ko-KR")}회</dd></div>
           </dl>
           <div className="description">
             <h2>책 소개</h2>
